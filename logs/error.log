@@ -1,0 +1,6 @@
+[2026-01-15 10:30:45] PHP Notice: Undefined variable: user in /public/index.php on line 45
+[2026-01-15 10:31:20] PHP Warning: mysqli_connect(): (HY000/1045): Access denied for user 'root'@'localhost' (using password: NO) in /config/database.php on line 12
+[2026-01-15 10:32:15] Contact Form Submission: Name: John Doe, Email: john@example.com, Subject: General Inquiry
+[2026-01-15 10:33:00] User 5 progress on Budgeting Basics: 75%
+[2026-01-15 10:35:22] Newsletter subscription: jane@example.com
+[2026-01-15 10:40:10] PHP Fatal error: Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'financial_literacy.users' doesn't exist in /app/models/User.php:25

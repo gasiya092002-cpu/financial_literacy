@@ -1,0 +1,146 @@
+// calculator.js - Financial Calculators
+
+document.addEventListener('DOMContentLoaded', function() {
+    initCompoundCalculator();
+    initLoanCalculator();
+    initSavingsGoalCalculator();
+});
+
+// Compound Interest Calculator
+function initCompoundCalculator() {
+    const calcBtn = document.getElementById('calcCompound');
+    if (!calcBtn) return;
+    
+    calcBtn.addEventListener('click', calculateCompoundInterest);
+    calculateCompoundInterest(); // Initial calculation
+}
+
+function calculateCompoundInterest() {
+    const principal = parseFloat(document.getElementById('principal')?.value) || 0;
+    const monthly = parseFloat(document.getElementById('monthly')?.value) || 0;
+    const rate = parseFloat(document.getElementById('rate')?.value) || 0;
+    const years = parseFloat(document.getElementById('years')?.value) || 0;
+    
+    const monthlyRate = rate / 100 / 12;
+    const months = years * 12;
+    
+    let futureValue = principal * Math.pow(1 + monthlyRate, months);
+    
+    if (monthly > 0) {
+        futureValue += monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+    }
+    
+    const totalContributions = principal + (monthly * months);
+    const interestEarned = futureValue - totalContributions;
+    
+    const resultDiv = document.getElementById('compoundResult');
+    if (resultDiv) {
+        resultDiv.innerHTML = `
+            <strong>Future Value:</strong> $${futureValue.toFixed(2)}<br>
+            <strong>Total Contributions:</strong> $${totalContributions.toFixed(2)}<br>
+            <strong>Interest Earned:</strong> $${interestEarned.toFixed(2)}
+        `;
+    }
+}
+
+// Loan Payment Calculator
+function initLoanCalculator() {
+    const calcBtn = document.getElementById('calcLoan');
+    if (!calcBtn) return;
+    
+    calcBtn.addEventListener('click', calculateLoanPayment);
+    calculateLoanPayment();
+}
+
+function calculateLoanPayment() {
+    const loanAmount = parseFloat(document.getElementById('loanAmount')?.value) || 0;
+    const annualRate = parseFloat(document.getElementById('loanRate')?.value) || 0;
+    const years = parseFloat(document.getElementById('loanTerm')?.value) || 0;
+    
+    const monthlyRate = annualRate / 100 / 12;
+    const months = years * 12;
+    
+    let monthlyPayment = 0;
+    let totalPayment = 0;
+    let totalInterest = 0;
+    
+    if (monthlyRate > 0 && months > 0) {
+        monthlyPayment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+        totalPayment = monthlyPayment * months;
+        totalInterest = totalPayment - loanAmount;
+    } else if (months > 0) {
+        monthlyPayment = loanAmount / months;
+        totalPayment = loanAmount;
+        totalInterest = 0;
+    }
+    
+    const resultDiv = document.getElementById('loanResult');
+    if (resultDiv) {
+        resultDiv.innerHTML = `
+            <strong>Monthly Payment:</strong> $${monthlyPayment.toFixed(2)}<br>
+            <strong>Total Payment:</strong> $${totalPayment.toFixed(2)}<br>
+            <strong>Total Interest:</strong> $${totalInterest.toFixed(2)}
+        `;
+    }
+}
+
+// Savings Goal Calculator
+function initSavingsGoalCalculator() {
+    const calcBtn = document.getElementById('calcGoal');
+    if (!calcBtn) return;
+    
+    calcBtn.addEventListener('click', calculateSavingsGoal);
+    calculateSavingsGoal();
+}
+
+function calculateSavingsGoal() {
+    const target = parseFloat(document.getElementById('goalTarget')?.value) || 0;
+    const current = parseFloat(document.getElementById('currentSavings')?.value) || 0;
+    const monthly = parseFloat(document.getElementById('monthlySave')?.value) || 0;
+    const annualRate = parseFloat(document.getElementById('goalRate')?.value) || 0;
+    
+    const needed = target - current;
+    
+    if (needed <= 0) {
+        const resultDiv = document.getElementById('goalResult');
+        if (resultDiv) {
+            resultDiv.innerHTML = `<strong>Congratulations!</strong> You've already reached your goal!`;
+        }
+        return;
+    }
+    
+    const monthlyRate = annualRate / 100 / 12;
+    
+    // Calculate months needed using formula
+    let months = 0;
+    let balance = current;
+    
+    if (monthlyRate > 0 && monthly > 0) {
+        // Solve for months: FV = PV*(1+r)^n + PMT*((1+r)^n - 1)/r
+        // This requires iterative approach for simplicity
+        while (balance < target && months < 600) { // Max 50 years
+            balance = balance * (1 + monthlyRate) + monthly;
+            months++;
+        }
+    } else if (monthly > 0) {
+        months = Math.ceil(needed / monthly);
+    } else {
+        months = Infinity;
+    }
+    
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+    
+    const resultDiv = document.getElementById('goalResult');
+    if (resultDiv) {
+        if (months === Infinity) {
+            resultDiv.innerHTML = `<strong>Note:</strong> You need to make monthly contributions to reach your goal.`;
+        } else {
+            resultDiv.innerHTML = `
+                <strong>Time to reach goal:</strong> ${years} years ${remainingMonths} months<br>
+                <strong>Total needed to save:</strong> $${needed.toFixed(2)}<br>
+                <strong>Monthly contribution:</strong> $${monthly.toFixed(2)}
+            `;
+        }
+    }
+}
